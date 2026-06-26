@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibeory — Investor Pitch Deck</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS ===== */
+:root{
+  --bg:#0A0A0A; --surface:#18181B; --surface2:#1F1F23;
+  --border:#27272A; --border2:#3F3F46;
+  --brand:#6D28D9; --brandh:#7C3AED;
+  --grad:linear-gradient(135deg,#6D28D9 0%,#8B5CF6 50%,#A855F7 100%);
+  --white:#FFFFFF; --muted:#A1A1AA; --dim:#71717A;
+  --ok:#22C55E; --warn:#F59E0B; --err:#EF4444;
+  --topbar:52px;
+  --font-d:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  height:100%; background:var(--bg); color:var(--white);
+  font-family:var(--font-b); overflow:hidden;
+}
+/* ===== TOPBAR ===== */
+#topbar{
+  position:fixed; top:0; left:0; right:0; height:var(--topbar);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 28px;
+  background:rgba(10,10,10,0.92);
+  border-bottom:1px solid var(--border);
+  z-index:200;
+  backdrop-filter:blur(10px);
+}
+.tb-brand{display:flex;align-items:center;gap:9px;font-family:var(--font-d);font-weight:700;font-size:1rem;}
+.tb-brand img{width:26px;height:26px;border-radius:7px;object-fit:cover;}
+.tb-label{font-family:var(--font-m);font-size:.7rem;color:var(--dim);letter-spacing:.07em;text-transform:uppercase;}
+.tb-counter{font-family:var(--font-m);font-size:.78rem;color:var(--muted);}
+/* ===== PROGRESS BAR ===== */
+#pbar{position:fixed;top:var(--topbar);left:0;height:3px;background:var(--grad);z-index:201;transition:width .4s ease;}
+/* ===== SLIDE CONTAINER ===== */
+#deck{
+  position:fixed;
+  top:var(--topbar); left:0; right:0; bottom:60px;
+  overflow:hidden;
+}
+/* ===== SLIDES ===== */
+.slide{
+  position:absolute; inset:0;
+  display:none;
+  flex-direction:column;
+  justify-content:center; align-items:flex-start;
+  padding:36px 80px;
+  overflow:hidden;
+}
+.slide.center{ align-items:center; text-align:center; }
+.slide.active{ display:flex; }
+
+/* glow bg */
+.slide::after{
+  content:''; pointer-events:none;
+  position:absolute; top:-20%; left:50%;
+  width:800px; height:500px;
+  transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 0%,rgba(109,40,217,.45) 0%,transparent 70%);
+  filter:blur(40px); z-index:0;
+}
+.slide>*{ position:relative; z-index:1; }
+
+/* ===== BOTTOM NAV ===== */
+#botnav{
+  position:fixed; bottom:0; left:0; right:0; height:60px;
+  display:flex; align-items:center; justify-content:center;
+  gap:10px; background:rgba(10,10,10,.9);
+  border-top:1px solid var(--border); z-index:200;
+}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--border2); cursor:pointer; border:none;
+  transition:all .22s;
+}
+.dot.on{ width:22px; border-radius:4px; background:var(--brand); }
+.dot:hover:not(.on){ background:var(--muted); }
+#btn-p,#btn-n{
+  position:fixed; top:50%; transform:translateY(-50%);
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(24,24,27,.85); border:1px solid var(--border2);
+  color:var(--muted); cursor:pointer; font-size:1.1rem;
+  display:flex; align-items:center; justify-content:center;
+  z-index:200; transition:all .18s;
+}
+#btn-p{left:14px;} #btn-n{right:14px;}
+#btn-p:hover,#btn-n:hover{border-color:var(--brand);color:#fff;box-shadow:0 0 18px rgba(109,40,217,.35);}
+#btn-p:disabled,#btn-n:disabled{opacity:.22;cursor:not-allowed;}
+
+/* ===== SHARED TYPOGRAPHY ===== */
+.ey{
+  font-family:var(--font-m);font-size:.72rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--brandh);
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;
+}
+.ey::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--grad);flex-shrink:0;}
+h1{font-family:var(--font-d);font-weight:700;font-size:clamp(2rem,3.8vw,3.6rem);line-height:1.1;letter-spacing:-.03em;}
+h2{font-family:var(--font-d);font-weight:700;font-size:clamp(1.6rem,2.8vw,2.6rem);line-height:1.15;letter-spacing:-.025em;}
+h3{font-family:var(--font-d);font-weight:600;font-size:clamp(1rem,1.5vw,1.3rem);line-height:1.25;}
+h4{font-family:var(--font-d);font-weight:600;font-size:.95rem;}
+p{color:var(--muted);line-height:1.65;font-size:.9rem;}
+.lead{font-size:1rem;max-width:700px;}
+.grd{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.mono{font-family:var(--font-m);color:var(--brandh);}
+
+/* ===== SHARED COMPONENTS ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;}
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:999px;
+  font-family:var(--font-m);font-size:.68rem;font-weight:600;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--muted);
+}
+.tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.bignum{
+  font-family:var(--font-d);font-weight:700;
+  font-size:clamp(1.8rem,3vw,3rem);
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.numlabel{font-size:.75rem;color:var(--dim);margin-top:5px;font-family:var(--font-m);}
+.divhr{width:100%;height:1px;background:var(--border);margin:14px 0;}
+.chk{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.chk li{position:relative;padding-left:22px;font-size:.83rem;color:var(--muted);}
+.chk li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:700;}
+
+/* grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;}
+
+/* row line */
+.rline{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:.83rem;}
+.rline:last-child{border-bottom:none;}
+.rline strong{color:var(--ok);font-family:var(--font-m);}
+
+/* ===== SLIDE-SPECIFIC ===== */
+
+/* S1 title */
+.title-sub{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;}
+.title-sub-item{font-family:var(--font-m);font-size:.72rem;color:var(--dim);}
+.title-sub-item strong{display:block;color:var(--muted);margin-bottom:2px;}
+
+/* S2 problem cards */
+.prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:18px;}
+.prob-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;position:relative;overflow:hidden;}
+.prob-card::before{content:'';position:absolute;top:-24px;right:-24px;width:80px;height:80px;border-radius:50%;background:var(--err);opacity:.08;filter:blur(16px);}
+.prob-n{font-family:var(--font-m);font-size:1.8rem;font-weight:700;color:var(--err);opacity:.4;margin-bottom:10px;}
+.stat-row{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap;}
+.stat-item{text-align:left;}
+
+/* S3 market bars */
+.bars{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:18px;}
+.bar-row{display:flex;align-items:center;gap:14px;}
+.bar-lbl{font-size:.75rem;color:var(--muted);width:160px;flex-shrink:0;font-family:var(--font-m);}
+.bar-track{flex:1;height:30px;background:var(--surface);border-radius:7px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:7px;display:flex;align-items:center;padding-left:12px;font-family:var(--font-m);font-size:.72rem;font-weight:700;color:#fff;width:0%;transition:width 1s cubic-bezier(.16,1,.3,1);}
+.bar-val{font-family:var(--font-m);font-size:.75rem;color:var(--white);width:70px;flex-shrink:0;}
+
+/* S4 layers */
+.layers{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:18px;}
+.layer{display:flex;align-items:flex-start;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;}
+.layer-n{width:34px;height:34px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-weight:700;font-size:.8rem;flex-shrink:0;}
+.layer h4{margin-bottom:4px;}
+
+/* S5 bento */
+.bento{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:auto auto;gap:14px;width:100%;margin-top:18px;}
+.bc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.bc.sp2{grid-column:span 2;}
+.bc-icon{font-size:1.5rem;margin-bottom:10px;}
+.bc h4{margin-bottom:6px;}
+
+/* S6 flow */
+.flow{display:flex;align-items:flex-start;gap:0;width:100%;margin-top:24px;}
+.fstep{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;}
+.fstep:not(:last-child)::after{content:'';position:absolute;top:22px;left:calc(50% + 26px);right:calc(-50% + 26px);height:2px;background:linear-gradient(90deg,var(--brand),transparent);}
+.fc{width:44px;height:44px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-weight:700;font-size:.82rem;margin-bottom:12px;box-shadow:0 0 20px rgba(109,40,217,.4);}
+.fstep h4{font-size:.82rem;margin-bottom:4px;}
+.fstep p{font-size:.72rem;max-width:120px;margin:0 auto;}
+
+/* S7 tribes */
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;margin-top:16px;}
+.tc{border-radius:14px;padding:20px;border:1px solid;}
+.tc-icon{font-size:1.6rem;margin-bottom:8px;}
+.tc h4{font-size:.88rem;margin-bottom:5px;}
+.tc p{font-size:.74rem;}
+
+/* S8 model */
+.model{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;margin-top:16px;}
+
+/* S9 pricing */
+.ptiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:16px;}
+.ptier{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;}
+.ptier.feat{border-color:var(--brand);box-shadow:0 0 28px rgba(109,40,217,.22);}
+.pt-name{font-family:var(--font-d);font-weight:700;font-size:1rem;}
+.pt-price{font-family:var(--font-d);font-weight:700;font-size:1.8rem;}
+.pt-price span{font-size:.8rem;color:var(--muted);font-weight:400;}
+.pf{font-size:.76rem;color:var(--muted);display:flex;gap:7px;}
+.pf::before{content:'✓';color:var(--ok);}
+
+/* S10 matrix */
+.mat{width:100%;margin-top:16px;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.mat-h,.mat-r{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;}
+.mat-h{background:var(--surface2);border-bottom:1px solid var(--border);}
+.mc{padding:10px 14px;font-size:.76rem;border-right:1px solid var(--border);}
+.mc:last-child{border-right:none;}
+.mat-h .mc{font-family:var(--font-m);font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);}
+.mat-r{border-bottom:1px solid var(--border);}
+.mat-r:last-child{border-bottom:none;}
+.mat-r .mc{color:var(--muted);}
+.mat-r .mc:first-child{color:var(--white);font-weight:600;}
+.mc.yes{color:var(--ok);}.mc.no{color:var(--err);}
+.mc.vib{background:rgba(109,40,217,.08);}
+
+/* S11 STP */
+.stp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:16px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.slbl{font-family:var(--font-m);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brandh);margin-bottom:10px;}
+.si{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.76rem;color:var(--muted);}
+.si:last-child{border-bottom:none;}
+.si strong{color:var(--white);min-width:76px;flex-shrink:0;}
+
+/* S12 roadmap */
+.rmap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:18px;}
+.rphase{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;}
+.rphase::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--grad);}
+.rpy{font-family:var(--font-m);font-size:.65rem;color:var(--brandh);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.rpt{font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:12px;}
+.rpi{font-size:.76rem;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--border);display:flex;gap:7px;}
+.rpi:last-child{border-bottom:none;}
+.rpi::before{content:'→';color:var(--brandh);flex-shrink:0;}
+
+/* S13 financials */
+.chart{display:flex;align-items:flex-end;gap:14px;height:140px;padding-bottom:24px;position:relative;width:100%;margin:14px 0;}
+.chart::before{content:'';position:absolute;left:0;right:0;bottom:24px;border-bottom:1px solid var(--border);}
+.cbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.cb{width:100%;border-radius:7px 7px 0 0;background:var(--grad);position:relative;height:0%;transition:height 1s cubic-bezier(.16,1,.3,1);}
+.cbv{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-family:var(--font-m);font-size:.65rem;color:var(--white);white-space:nowrap;}
+.cbl{font-family:var(--font-m);font-size:.65rem;color:var(--dim);}
+
+/* S14 ask */
+.ask{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;width:100%;margin-top:16px;align-items:start;}
+.ask-amt{font-family:var(--font-d);font-weight:700;font-size:clamp(2rem,3.5vw,3.4rem);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:6px;}
+.use{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:.8rem;}
+.use:last-child{border-bottom:none;}
+.use .pct{font-family:var(--font-m);font-size:.75rem;color:var(--brandh);}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.dl{display:flex;align-items:center;gap:7px;font-size:.72rem;color:var(--muted);}
+.dlc{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+
+/* S15 why */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:18px;}
+.wc{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--brand);border-radius:14px;padding:20px;}
+.wc-icon{font-size:1.4rem;margin-bottom:8px;}
+.wc h4{font-size:.88rem;margin-bottom:6px;}
+.wc p{font-size:.76rem;}
+
+/* S16 founder */
+.fl{display:grid;grid-template-columns:220px 1fr;gap:36px;width:100%;align-items:center;}
+.fphoto{width:160px;height:160px;border-radius:50%;object-fit:cover;border:3px solid var(--brand);box-shadow:0 0 40px rgba(109,40,217,.4);}
+.fq{font-size:1rem;font-style:italic;color:var(--white);line-height:1.6;border-left:3px solid var(--brand);padding-left:20px;margin:14px 0;}
+
+/* S17 closing */
+.cmap{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px;}
+.citem{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-family:var(--font-m);font-size:.75rem;display:flex;align-items:center;gap:9px;}
+.citem span{color:var(--muted);}
+.citem strong{color:var(--white);}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .slide{padding:28px 24px;}
+  .prob-grid,.tgrid,.ptiers,.stp,.rmap,.why{grid-template-columns:1fr 1fr;}
+  .bento,.fl{grid-template-columns:1fr;}
+  .bc.sp2{grid-column:span 1;}
+  .flow{flex-wrap:wrap;gap:16px;}
+  .fstep::after{display:none;}
+  .mat{overflow-x:auto;}
+  .donut-wrap{display:none;}
+}
+@media(max-width:600px){
+  .slide{padding:20px 16px;}
+  .prob-grid,.g2,.g3,.g4,.tgrid,.ptiers,.stp,.rmap,.why,.model{grid-template-columns:1fr;}
+  #btn-p,#btn-n{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- topbar -->
+<div id="topbar">
+  <div class="tb-brand">
+    <img src="images/logo-icon.png" alt="Vibeory">
+    Vibeory
+  </div>
+  <span class="tb-label" id="tb-lbl">Investor Pitch · Confidential</span>
+  <span class="tb-counter" id="tb-cnt">1 / 17</span>
+</div>
+
+<!-- progress bar -->
+<div id="pbar" style="width:5.88%"></div>
+
+<!-- prev / next -->
+<button id="btn-p" disabled>&#8592;</button>
+<button id="btn-n">&#8594;</button>
+
+<!-- ======================================================
+     SLIDES
+     ====================================================== -->
+<div id="deck">
+
+<!-- ── SLIDE 1 · TITLE ── -->
+<div class="slide center active" data-lbl="Title">
+  <span class="ey">Seed Stage · India · 2026</span>
+  <h1>Vibeory —<br><span class="grd">Here We Unite.</span></h1>
+  <p class="lead" style="text-align:center;margin-top:14px;">India's community-powered micro-event platform. Discovery, ticketing, squad discounts, and split payments — built for the 910 million Indians under 35 who are done going to things alone.</p>
+  <p class="mono" style="margin-top:10px;font-size:.82rem;">"Here we Unite" · आओ साथ मिलें · Vibe + Story</p>
+  <div class="title-sub">
+    <div class="title-sub-item"><strong>Romik Jariya</strong>Founder</div>
+    <div class="title-sub-item"><strong>Nirma University</strong>BBA · Year 2</div>
+    <div class="title-sub-item"><strong>Ahmedabad, Gujarat</strong>HQ</div>
+    <div class="title-sub-item"><strong>Pre-Seed · 2026</strong>Stage</div>
+  </div>
+</div>
+
+<!-- ── SLIDE 2 · PROBLEM ── -->
+<div class="slide" data-lbl="The Problem">
+  <span class="ey">The Problem</span>
+  <h2>A ₹250B economy running on <span class="grd">broken infrastructure.</span></h2>
+  <div class="prob-grid">
+    <div class="prob-card">
+      <div class="prob-n">01</div>
+      <h3>Discovery Friction</h3>
+      <p style="margin-top:8px;">High-quality niche events are buried under Bollywood listings on platforms built for blockbuster content. The right 200 people never find the right event.</p>
+    </div>
+    <div class="prob-card">
+      <div class="prob-n">02</div>
+      <h3>Going Alone</h3>
+      <p style="margin-top:8px;">You find the event. Your friends aren't free. You either skip it or show up solo to something meant to be shared. No platform solves this social coordination gap.</p>
+    </div>
+    <div class="prob-card">
+      <div class="prob-n">03</div>
+      <h3>Payment Chaos</h3>
+      <p style="margin-top:8px;">One person books, four don't pay back. Competitors add 10–16% "Internet Handling Fee" on top. The debt dynamic kills group plans before they start.</p>
+    </div>
+  </div>
+  <div class="stat-row" style="margin-top:18px;">
+    <div class="stat-item"><div class="bignum">₹250B</div><div class="numlabel">Gen Z Spending · India 2025</div></div>
+    <div class="stat-item"><div class="bignum">910M</div><div class="numlabel">Indians Under 35</div></div>
+    <div class="stat-item"><div class="bignum">73%</div><div class="numlabel">Consumption via Social Validation</div></div>
+    <div class="stat-item"><div class="bignum">₹2.5T</div><div class="numlabel">India M&amp;E Sector 2024</div></div>
+  </div>
+</div>
+
+<!-- ── SLIDE 3 · MARKET ── -->
+<div class="slide" data-lbl="Market Opportunity">
+  <span class="ey">Market Opportunity</span>
+  <h2>The long tail is the <span class="grd">fastest growing</span> and most ignored.</h2>
+  <div class="bars" id="mkt-bars">
+    <div class="bar-row">
+      <div class="bar-lbl">India M&amp;E Sector</div>
+      <div class="bar-track"><div class="bar-fill" style="background:var(--grad);" data-w="90">₹2.5 Trillion · 2024</div></div>
+      <div class="bar-val">₹2.5T</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl">Live Events Market</div>
+      <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#6D28D9,#8B5CF6);" data-w="72">Primary M&amp;E growth engine</div></div>
+      <div class="bar-val">₹580B</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl">Micro-Events (50–500)</div>
+      <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#8B5CF6,#A855F7);" data-w="52">Fastest growing · completely unserved</div></div>
+      <div class="bar-val">₹180B</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl">Vibeory TAM (Y3)</div>
+      <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#A855F7,#C026D3);" data-w="30">Addressable via ticketing + community</div></div>
+      <div class="bar-val">₹48B</div>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:18px;">
+    <div class="card">
+      <div class="mono" style="font-size:.68rem;margin-bottom:7px;">TARGET SEGMENT</div>
+      <h3>50–500 pax events</h3>
+      <p style="margin-top:5px;font-size:.78rem;">College fests, underground gigs, creator meetups, niche workshops. Vibrant, fragmented, unserved.</p>
+    </div>
+    <div class="card">
+      <div class="mono" style="font-size:.68rem;margin-bottom:7px;">WHY NOW</div>
+      <h3>880M internet users</h3>
+      <p style="margin-top:5px;font-size:.78rem;">UPI dominance, mobile-first Gen Z, shift from assets to experiences — all conditions aligned.</p>
+    </div>
+    <div class="card">
+      <div class="mono" style="font-size:.68rem;margin-bottom:7px;">THE GAP</div>
+      <h3>No platform owns this</h3>
+      <p style="margin-top:5px;font-size:.78rem;">BookMyShow owns mega events. WhatsApp/Forms handles the rest — with zero trust, zero discovery, zero community.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 4 · SOLUTION ── -->
+<div class="slide" data-lbl="The Solution">
+  <span class="ey">The Solution</span>
+  <h2>Vibeory — the <span class="grd">operating system</span> for India's micro-event economy.</h2>
+  <div class="layers">
+    <div class="layer">
+      <div class="layer-n">1</div>
+      <div><h4>Discovery — Tribe-Based Feed</h4><p>Events surfaced by interest tribe (Tech &amp; Build, Alt-Culture, Upskill, Rager), not just location. Social proof shows how many from your tribe are attending. Algorithms built for your niche, not for cinema.</p></div>
+    </div>
+    <div class="layer">
+      <div class="layer-n">2</div>
+      <div><h4>Community — Squads &amp; Groups</h4><p>Join a tribe, meet strangers at the same events, form squads, coordinate via group chats. Turn "I'd go if someone came with me" into an actual booking — with a group discount that makes it happen.</p></div>
+    </div>
+    <div class="layer">
+      <div class="layer-n">3</div>
+      <div><h4>Payments — Squad Tickets + Split Pay + Shield</h4><p>Buy 4 tickets, pay for 3. One person books, everyone pays their share via Split Pay. Vibeory Shield secures every transaction — automatic full refund if an event is cancelled.</p></div>
+    </div>
+    <div class="layer">
+      <div class="layer-n">4</div>
+      <div><h4>Organizer — Self-Service Event Registration</h4><p>Any organizer lists in minutes: name, tribe, date, venue, price, capacity, poster. Direct ticketing. No vendor middlemen. Reach an audience already filtered by interest category.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 5 · PRODUCT ── -->
+<div class="slide" data-lbl="Product Features">
+  <span class="ey">Product</span>
+  <h2>Four features that solve <span class="grd">the three frictions.</span></h2>
+  <div class="bento">
+    <div class="bc sp2">
+      <div class="bc-icon">⚡</div>
+      <h4>Squad Tickets — Buy 4, Pay for 3</h4>
+      <p>When your group hits 4, the 4th ticket is automatically free. This turns every user into a sales agent — the discount only unlocks if all four confirm within 60 minutes. Viral loop. Near-zero CAC.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <span class="tag"><span class="tdot" style="background:var(--ok)"></span>Auto group discount</span>
+        <span class="tag"><span class="tdot" style="background:var(--brand)"></span>60-min window</span>
+        <span class="tag"><span class="tdot" style="background:var(--brandh)"></span>Viral acquisition</span>
+      </div>
+    </div>
+    <div class="bc">
+      <div class="bc-icon">💳</div>
+      <h4>Split Pay</h4>
+      <p>One books, everyone pays their own share. Payment requests sent directly. No WhatsApp debt chains.</p>
+    </div>
+    <div class="bc">
+      <div class="bc-icon">🔍</div>
+      <h4>Tribe Discovery</h4>
+      <p>Tribe-matched feed. Social proof visible before you open the event. Curated, not cluttered.</p>
+    </div>
+    <div class="bc">
+      <div class="bc-icon">🛡️</div>
+      <h4>Vibeory Shield</h4>
+      <p>Secure payment holding. Auto-refund on cancellation. The trust the informal sector never had.</p>
+    </div>
+    <div class="bc">
+      <div class="bc-icon">💬</div>
+      <h4>Community Groups</h4>
+      <p>Chat groups per tribe or event. Meet strangers, coordinate, turn them into your squad.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 6 · HOW IT WORKS ── -->
+<div class="slide" data-lbl="How It Works">
+  <span class="ey">User Journey</span>
+  <h2>From signup to showing up — <span class="grd">together.</span></h2>
+  <div class="flow">
+    <div class="fstep"><div class="fc">01</div><h4>Sign Up</h4><p>Phone OTP. Pick Tribes. Feed personalizes instantly.</p></div>
+    <div class="fstep"><div class="fc">02</div><h4>Discover</h4><p>Tribe-matched feed. See what your circle is attending.</p></div>
+    <div class="fstep"><div class="fc">03</div><h4>Squad Up</h4><p>Join the event's group chat. Find others going. Form your 4.</p></div>
+    <div class="fstep"><div class="fc">04</div><h4>Book Together</h4><p>Squad Tickets unlocks. Split Pay handles the money.</p></div>
+    <div class="fstep"><div class="fc">05</div><h4>Show Up</h4><p>QR ticket. Shield covers you. The story begins.</p></div>
+  </div>
+  <div class="divhr" style="margin-top:20px;"></div>
+  <div class="g3">
+    <div style="text-align:left;">
+      <div class="bignum" style="font-size:1.8rem;">B2C</div>
+      <div class="numlabel">Attendee Discovery + Tickets</div>
+    </div>
+    <div>
+      <div class="bignum" style="font-size:1.8rem;">B2B</div>
+      <div class="numlabel">Organizer Self-Registration + SaaS</div>
+    </div>
+    <div>
+      <div class="bignum" style="font-size:1.8rem;">B2B2C</div>
+      <div class="numlabel">Campus Trojan Horse · Near-Zero CAC</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 7 · TRIBES ── -->
+<div class="slide" data-lbl="Tribes & Community">
+  <span class="ey">Community Architecture</span>
+  <h2>Four Tribes. <span class="grd">One platform.</span> Infinite connections.</h2>
+  <div class="tgrid">
+    <div class="tc" style="border-color:rgba(109,40,217,.45);background:rgba(109,40,217,.07);">
+      <div class="tc-icon">🔧</div>
+      <h4 style="color:#C4B5FD;">Tech &amp; Build</h4>
+      <p>Hackathons, AI meetups, startup mixers. Networking is the product.</p>
+      <div style="margin-top:10px;"><span class="tag"><span class="tdot" style="background:#6D28D9"></span>High monetization</span></div>
+    </div>
+    <div class="tc" style="border-color:rgba(192,38,211,.45);background:rgba(192,38,211,.07);">
+      <div class="tc-icon">🎭</div>
+      <h4 style="color:#F0ABFC;">Alt-Culture</h4>
+      <p>Indie music, poetry slams, thrift pop-ups, underground gigs. Vibe is the signal.</p>
+      <div style="margin-top:10px;"><span class="tag"><span class="tdot" style="background:#C026D3"></span>Early adopter base</span></div>
+    </div>
+    <div class="tc" style="border-color:rgba(37,99,235,.45);background:rgba(37,99,235,.07);">
+      <div class="tc-icon">📈</div>
+      <h4 style="color:#93C5FD;">Upskill</h4>
+      <p>Design workshops, masterclasses, finance bootcamps. Utility drives conversion.</p>
+      <div style="margin-top:10px;"><span class="tag"><span class="tdot" style="background:#2563EB"></span>High ticket value</span></div>
+    </div>
+    <div class="tc" style="border-color:rgba(219,39,119,.45);background:rgba(219,39,119,.07);">
+      <div class="tc-icon">🔥</div>
+      <h4 style="color:#F9A8D4;">Rager</h4>
+      <p>EDM gigs, house parties, college pronites. Volume drives squad bookings.</p>
+      <div style="margin-top:10px;"><span class="tag"><span class="tdot" style="background:#DB2777"></span>Highest volume</span></div>
+    </div>
+  </div>
+  <div style="margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;">
+    <p style="font-size:.82rem;"><strong style="color:var(--white);">Network effect:</strong> high-quality organizers attract curated audiences. Curated audiences attract better organizers. Each tribe compounds independently — users never pollute each other's feeds.</p>
+  </div>
+</div>
+
+<!-- ── SLIDE 8 · BUSINESS MODEL ── -->
+<div class="slide" data-lbl="Business Model">
+  <span class="ey">Business Model</span>
+  <h2>Three revenue streams. <span class="grd">All tied to trust.</span></h2>
+  <div class="model">
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="mono" style="font-size:.65rem;margin-bottom:10px;">STREAM 1 — TICKETING</div>
+        <div class="rline"><span>Attendee flat fee</span><strong>₹30 per ticket</strong></div>
+        <div class="rline"><span>Ghost tier commission</span><strong>4% of sales</strong></div>
+        <div class="rline"><span>Architect tier commission</span><strong>0% (SaaS)</strong></div>
+      </div>
+      <div class="card">
+        <div class="mono" style="font-size:.65rem;margin-bottom:10px;">STREAM 2 — SAAS SUBSCRIPTIONS</div>
+        <div class="rline"><span>Ghost (Free)</span><strong>₹0/month</strong></div>
+        <div class="rline"><span>Architect (Pro)</span><strong>₹1,499/month</strong></div>
+        <div class="rline"><span>Overlord (Enterprise)</span><strong>Custom</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="mono" style="font-size:.65rem;margin-bottom:10px;">WHY THIS MODEL WINS</div>
+      <ul class="chk">
+        <li>₹30 flat is 10× fairer than BMS at premium ticket prices</li>
+        <li>Architect break-even at ₹37,500/month — achievable for active creators</li>
+        <li>SaaS gives predictable recurring base; ticketing creates upside</li>
+        <li>Vibeory Shield float = potential auxiliary revenue stream</li>
+        <li>Squad Tickets drive group bookings — lower CAC, higher LTV</li>
+        <li>Zero vendor margin drag (vendors are off-platform)</li>
+      </ul>
+      <div class="divhr"></div>
+      <div style="display:flex;gap:24px;">
+        <div><div class="bignum" style="font-size:1.6rem;">4%</div><div class="numlabel">vs 8–15% competitors</div></div>
+        <div><div class="bignum" style="font-size:1.6rem;">₹30</div><div class="numlabel">flat vs % scaling</div></div>
+        <div><div class="bignum" style="font-size:1.6rem;">0%</div><div class="numlabel">Architect commission</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 9 · PRICING ── -->
+<div class="slide" data-lbl="Pricing Strategy">
+  <span class="ey">Pricing Strategy</span>
+  <h2>Penetration pricing now. <span class="grd">Value-based</span> as we scale.</h2>
+  <div class="ptiers">
+    <div class="ptier">
+      <div class="pt-name">Ghost</div>
+      <div class="pt-price">₹0<span>/month</span></div>
+      <p style="font-size:.78rem;">For college clubs, first-time organizers. Low barrier, high volume adoption.</p>
+      <div class="divhr"></div>
+      <div class="pf">Unlimited event listings</div>
+      <div class="pf">4% commission on sales</div>
+      <div class="pf">Squad Tickets support</div>
+      <div class="pf">Vibeory Shield included</div>
+    </div>
+    <div class="ptier feat">
+      <div class="mono" style="font-size:.65rem;margin-bottom:4px;">● MOST POPULAR</div>
+      <div class="pt-name">Architect</div>
+      <div class="pt-price">₹1,499<span>/mo</span></div>
+      <p style="font-size:.78rem;">For active creators running events regularly. Zero commission model.</p>
+      <div class="divhr"></div>
+      <div class="pf">0% organizer commission</div>
+      <div class="pf">White-label event pages</div>
+      <div class="pf">Advanced analytics</div>
+      <div class="pf">Priority payouts</div>
+      <p class="mono" style="font-size:.65rem;margin-top:8px;">// Break-even: ₹37,500/month in sales</p>
+    </div>
+    <div class="ptier">
+      <div class="pt-name">Overlord</div>
+      <div class="pt-price">Custom</div>
+      <p style="font-size:.78rem;">For large college fests, recurring series, campus organizations.</p>
+      <div class="divhr"></div>
+      <div class="pf">Everything in Architect</div>
+      <div class="pf">Dedicated account manager</div>
+      <div class="pf">Multi-event management</div>
+      <div class="pf">On-ground support</div>
+    </div>
+  </div>
+  <div style="margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 22px;display:flex;gap:28px;flex-wrap:wrap;">
+    <div><div class="bignum" style="font-size:1.5rem;">₹30</div><div class="numlabel">Vibeory flat attendee fee</div></div>
+    <div><div class="bignum" style="font-size:1.5rem;-webkit-text-fill-color:var(--err);color:var(--err);">₹200–320</div><div class="numlabel">BMS fee on ₹2,000 ticket</div></div>
+    <div><div class="bignum" style="font-size:1.5rem;">10×</div><div class="numlabel">Fairer on premium events</div></div>
+  </div>
+</div>
+
+<!-- ── SLIDE 10 · COMPETITIVE ── -->
+<div class="slide" data-lbl="Competitive Landscape">
+  <span class="ey">Competitive Landscape</span>
+  <h2>We don't compete with BookMyShow. <span class="grd">We build what they ignored.</span></h2>
+  <div class="mat">
+    <div class="mat-h">
+      <div class="mc">Feature</div>
+      <div class="mc vib">Vibeory</div>
+      <div class="mc">BookMyShow</div>
+      <div class="mc">Paytm Insider</div>
+      <div class="mc">WhatsApp/Forms</div>
+    </div>
+    <div class="mat-r"><div class="mc">Micro-event focus (50–500 pax)</div><div class="mc vib yes">✓ Primary</div><div class="mc no">✗ Secondary</div><div class="mc">Partial</div><div class="mc yes">✓</div></div>
+    <div class="mat-r"><div class="mc">Squad / Group Tickets</div><div class="mc vib yes">✓ Built-in</div><div class="mc no">✗</div><div class="mc no">✗</div><div class="mc no">✗</div></div>
+    <div class="mat-r"><div class="mc">Split Pay</div><div class="mc vib yes">✓ Native</div><div class="mc no">✗</div><div class="mc no">✗</div><div class="mc no">✗</div></div>
+    <div class="mat-r"><div class="mc">Tribe-based discovery</div><div class="mc vib yes">✓</div><div class="mc no">✗</div><div class="mc no">✗</div><div class="mc no">✗</div></div>
+    <div class="mat-r"><div class="mc">Community groups / chat</div><div class="mc vib yes">✓</div><div class="mc no">✗</div><div class="mc no">✗</div><div class="mc">Manual</div></div>
+    <div class="mat-r"><div class="mc">Payment protection</div><div class="mc vib yes">✓ Structural</div><div class="mc">Brand trust</div><div class="mc">Brand trust</div><div class="mc no">✗ Zero</div></div>
+    <div class="mat-r"><div class="mc">Attendee fee model</div><div class="mc vib yes">₹30 flat</div><div class="mc no">10–16%</div><div class="mc no">6–10%</div><div class="mc">Free / Risky</div></div>
+  </div>
+  <div style="margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;display:flex;gap:10px;align-items:center;">
+    <span style="font-size:1.1rem;">🎯</span>
+    <p style="font-size:.8rem;margin:0;"><strong style="color:var(--white);">Blue Ocean position:</strong> High-trust, minimalist/curated, micro-event focused. No incumbent occupies this quadrant. BMS is mass-market noisy, WhatsApp is zero-trust chaos. Vibeory owns the gap.</p>
+  </div>
+</div>
+
+<!-- ── SLIDE 11 · STRATEGY ── -->
+<div class="slide" data-lbl="Go-To-Market Strategy">
+  <span class="ey">Go-To-Market</span>
+  <h2>Surgical targeting. <span class="grd">B2B2C Trojan Horse.</span></h2>
+  <div class="stp">
+    <div class="sc">
+      <div class="slbl">Segmentation</div>
+      <div class="si"><strong>Seekers</strong>Gen Z attendees, 16–28, Tier 1 cities, ₹5K+ monthly discretionary</div>
+      <div class="si"><strong>Architects</strong>Student committees (IIT/IIM/DU), independent creators, workshop hosts</div>
+      <div class="si"><strong>Tribes</strong>Interest-based, not demographic. Four tribes, each compounds independently</div>
+      <div class="si"><strong>Geography</strong>Bangalore · Mumbai · Delhi first. Cluster-based rollout.</div>
+    </div>
+    <div class="sc">
+      <div class="slbl">Targeting — The Trojan Horse</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;">1</div>
+          <div><strong style="font-size:.8rem;">Target 1 organizer</strong><p style="font-size:.73rem;margin:0;">Acquire student committee via Campus Credits (B2B)</p></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;">2</div>
+          <div><strong style="font-size:.8rem;">Force 5,000 attendees</strong><p style="font-size:.73rem;margin:0;">Their audience must use Vibeory to enter the event</p></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;">3</div>
+          <div><strong style="font-size:.8rem;">CAC → near zero</strong><p style="font-size:.73rem;margin:0;">Institutional memory locks future batches permanently</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="sc">
+      <div class="slbl">Positioning</div>
+      <div style="padding:12px;background:var(--surface2);border-radius:9px;border-left:3px solid var(--brand);margin-bottom:12px;">
+        <p style="font-size:.78rem;color:var(--white);font-style:italic;">"For Gen Z creators underserved by mass platforms, Vibeory is community-first infrastructure — invisible, reliable, and aesthetically theirs."</p>
+      </div>
+      <div class="si"><strong>vs BMS</strong>"The Mall" — noisy, generic, ad-heavy</div>
+      <div class="si"><strong>vs WhatsApp</strong>"Risky" — no trust, no refunds, screenshot chaos</div>
+      <div class="si"><strong>Vibeory</strong>"The Studio" — curated, community-first</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 12 · GROWTH ROADMAP ── -->
+<div class="slide" data-lbl="Growth Roadmap">
+  <span class="ey">Growth Strategy</span>
+  <h2>Campus first. <span class="grd">City next. Country after.</span></h2>
+  <div class="rmap">
+    <div class="rphase">
+      <div class="rpy">Year 1 · 2026</div>
+      <div class="rpt">The Aggregator</div>
+      <div class="rpi">Launch in Bangalore, Mumbai, Delhi</div>
+      <div class="rpi">Target 20 campus organizers per city</div>
+      <div class="rpi">100,000 registered users</div>
+      <div class="rpi">₹1,000+ events processed</div>
+      <div class="rpi">Ghost + Architect tiers live</div>
+    </div>
+    <div class="rphase">
+      <div class="rpy">Year 2 · 2027</div>
+      <div class="rpt">The Marketplace</div>
+      <div class="rpi">Expand to Pune, Hyderabad, Chennai</div>
+      <div class="rpi">500,000 registered users</div>
+      <div class="rpi">Overlord + campus partnerships</div>
+      <div class="rpi">WhatsApp Commerce integration</div>
+      <div class="rpi">₹10Cr+ GMV through platform</div>
+    </div>
+    <div class="rphase">
+      <div class="rpy">Year 3 · 2028</div>
+      <div class="rpt">The Standard</div>
+      <div class="rpi">Pan-India · 20+ cities</div>
+      <div class="rpi">2M+ registered users</div>
+      <div class="rpi">API partnerships with campuses</div>
+      <div class="rpi">₹50Cr+ GMV</div>
+      <div class="rpi">EBITDA positive · Series A</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:14px;margin-top:18px;flex-wrap:wrap;">
+    <div class="card" style="padding:14px 20px;text-align:center;"><div class="bignum" style="font-size:1.5rem;">3</div><div class="numlabel">Launch cities · Month 1</div></div>
+    <div class="card" style="padding:14px 20px;text-align:center;"><div class="bignum" style="font-size:1.5rem;">20</div><div class="numlabel">Campus targets per city</div></div>
+    <div class="card" style="padding:14px 20px;text-align:center;"><div class="bignum" style="font-size:1.5rem;">~0</div><div class="numlabel">CAC via B2B2C model</div></div>
+    <div class="card" style="padding:14px 20px;text-align:center;"><div class="bignum" style="font-size:1.5rem;">5,000</div><div class="numlabel">Users per campus event</div></div>
+  </div>
+</div>
+
+<!-- ── SLIDE 13 · FINANCIALS ── -->
+<div class="slide" data-lbl="Financial Projections">
+  <span class="ey">Financial Projections</span>
+  <h2>From platform fees to <span class="grd">recurring SaaS revenue.</span></h2>
+  <div class="g4" style="margin-top:14px;">
+    <div class="card" style="text-align:center;padding:16px;">
+      <div class="bignum" style="font-size:1.6rem;">₹48L</div>
+      <div class="numlabel">Year 1 Revenue</div>
+    </div>
+    <div class="card" style="text-align:center;padding:16px;">
+      <div class="bignum" style="font-size:1.6rem;">₹2.4Cr</div>
+      <div class="numlabel">Year 2 Revenue</div>
+    </div>
+    <div class="card" style="text-align:center;padding:16px;">
+      <div class="bignum" style="font-size:1.6rem;">₹12Cr</div>
+      <div class="numlabel">Year 3 Revenue</div>
+    </div>
+    <div class="card" style="text-align:center;padding:16px;">
+      <div class="bignum" style="font-size:1.6rem;">&gt;35%</div>
+      <div class="numlabel">Gross Margin</div>
+    </div>
+  </div>
+  <div class="chart" id="fin-chart">
+    <div class="cbw"><div class="cb" data-h="18"><span class="cbv">₹48L</span></div><div class="cbl">Year 1</div></div>
+    <div class="cbw"><div class="cb" data-h="48"><span class="cbv">₹2.4Cr</span></div><div class="cbl">Year 2</div></div>
+    <div class="cbw"><div class="cb" data-h="100"><span class="cbv">₹12Cr</span></div><div class="cbl">Year 3</div></div>
+  </div>
+  <div class="g2" style="margin-top:4px;">
+    <div class="card">
+      <div class="mono" style="font-size:.65rem;margin-bottom:8px;">REVENUE SPLIT — YEAR 1</div>
+      <div class="rline"><span>Ticketing flat fee (₹30/ticket)</span><strong>55%</strong></div>
+      <div class="rline"><span>Organizer commission (4%)</span><strong>30%</strong></div>
+      <div class="rline"><span>Architect SaaS subscriptions</span><strong>15%</strong></div>
+    </div>
+    <div class="card">
+      <div class="mono" style="font-size:.65rem;margin-bottom:8px;">KEY ASSUMPTIONS</div>
+      <ul class="chk">
+        <li>Avg ticket ₹500 · 200 events/month by Year 1 end</li>
+        <li>100 Architect subscribers by Month 12</li>
+        <li>Squad Ticket adoption: 30% of group bookings</li>
+        <li>CAC near-zero via B2B2C campus model</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 14 · THE ASK ── -->
+<div class="slide" data-lbl="Investment Ask">
+  <span class="ey">Investment Ask</span>
+  <h2>Seed round to <span class="grd">build the standard.</span></h2>
+  <div class="ask">
+    <div>
+      <div class="ask-amt">₹1.5 Crore</div>
+      <p style="font-size:.88rem;margin-bottom:18px;">Seed round · 18-month runway · Pre-Series A milestone</p>
+      <div class="divhr"></div>
+      <div class="mono" style="font-size:.65rem;margin:12px 0 8px;">USE OF FUNDS</div>
+      <div class="use"><span>Product &amp; Engineering (Backend + App)</span><span class="pct">40% · ₹60L</span></div>
+      <div class="use"><span>Campus Acquisition (Credits + Partnerships)</span><span class="pct">25% · ₹37.5L</span></div>
+      <div class="use"><span>Marketing &amp; Community Building</span><span class="pct">20% · ₹30L</span></div>
+      <div class="use"><span>Operations, Legal, Compliance</span><span class="pct">10% · ₹15L</span></div>
+      <div class="use"><span>Reserve</span><span class="pct">5% · ₹7.5L</span></div>
+      <div class="divhr"></div>
+      <ul class="chk">
+        <li>Working product (website fully operational)</li>
+        <li>Business model validated through research</li>
+        <li>Capital-efficient, founder-led development</li>
+        <li>Clear path to 100K users in 12 months</li>
+      </ul>
+    </div>
+    <div class="donut-wrap">
+      <svg width="170" height="170" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="70" fill="none" stroke="var(--surface)" stroke-width="34"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#6D28D9" stroke-width="34" stroke-dasharray="175.9 263.9" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#8B5CF6" stroke-width="34" stroke-dasharray="110 263.9" stroke-dashoffset="-175.9" transform="rotate(-90 100 100)"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#A855F7" stroke-width="34" stroke-dasharray="88 263.9" stroke-dashoffset="-285.9" transform="rotate(-90 100 100)"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#C026D3" stroke-width="34" stroke-dasharray="44 263.9" stroke-dashoffset="-373.9" transform="rotate(-90 100 100)"/>
+        <text x="100" y="95" text-anchor="middle" fill="#fff" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="17">₹1.5Cr</text>
+        <text x="100" y="114" text-anchor="middle" fill="#A1A1AA" font-family="JetBrains Mono,monospace" font-size="9">SEED ROUND</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:7px;width:100%;">
+        <div class="dl"><span class="dlc" style="background:#6D28D9"></span>Product 40%</div>
+        <div class="dl"><span class="dlc" style="background:#8B5CF6"></span>Campus 25%</div>
+        <div class="dl"><span class="dlc" style="background:#A855F7"></span>Marketing 20%</div>
+        <div class="dl"><span class="dlc" style="background:#C026D3"></span>Ops 10% + Reserve 5%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 15 · WHY US ── -->
+<div class="slide" data-lbl="Competitive Moat">
+  <span class="ey">Competitive Moat</span>
+  <h2>Why Vibeory is <span class="grd">hard to copy.</span></h2>
+  <div class="why">
+    <div class="wc"><div class="wc-icon">🌐</div><h4>Network Effects</h4><p>More organizers bring more attendees. More attendees attract better organizers. Each tribe compounds independently — dense micro-networks competitors can't fragment.</p></div>
+    <div class="wc"><div class="wc-icon">🏛️</div><h4>Institutional Memory</h4><p>Campus committees change yearly — but data, history, and attendee lists stay on Vibeory. The platform becomes the memory the institution can't afford to lose.</p></div>
+    <div class="wc"><div class="wc-icon">💸</div><h4>Zero CAC at Scale</h4><p>1 organizer = 5,000 captive B2C users. As campus density grows, CAC approaches zero permanently — a structural advantage, not a one-time tactic.</p></div>
+    <div class="wc"><div class="wc-icon">🛡️</div><h4>Trust Infrastructure</h4><p>Vibeory Shield is structural trust — not brand promises. In a sector plagued by scams, being the only platform with actual payment protection is a real moat.</p></div>
+    <div class="wc"><div class="wc-icon">🎨</div><h4>Brand Identity</h4><p>Gen Z's cringe radar rejects platforms that try too hard. The "Quiet Luxury" aesthetic means early adopters don't just use Vibeory — they identify with it.</p></div>
+    <div class="wc"><div class="wc-icon">📊</div><h4>Data Moat</h4><p>Vibeory captures behavioral and social graph data that no incumbent has. This intelligence becomes more valuable with every event — uniquely monetizable over time.</p></div>
+  </div>
+</div>
+
+<!-- ── SLIDE 16 · FOUNDER ── -->
+<div class="slide" data-lbl="The Founder">
+  <span class="ey">The Founder</span>
+  <h2>Built by someone who has <span class="grd">been the organizer.</span></h2>
+  <div class="fl">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <img src="images/founder-romik.jpg" alt="Romik Jariya" class="fphoto">
+      <div style="text-align:center;">
+        <strong style="font-size:1rem;font-family:var(--font-d);">Romik Jariya</strong><br>
+        <span class="mono" style="font-size:.7rem;color:var(--dim);">Founder · Vibeory</span><br>
+        <span style="font-size:.75rem;color:var(--muted);">BBA Year 2 · Nirma University · Junagadh, Gujarat</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;width:100%;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.75rem;"><span style="color:var(--ok);">✓</span> <strong style="color:var(--white);">Platform:</strong> <span style="color:var(--muted);">Fully operational website</span></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.75rem;"><span style="color:var(--brandh);">→</span> <strong style="color:var(--white);">Stage:</strong> <span style="color:var(--muted);">Pre-seed · Seeking first capital</span></div>
+      </div>
+    </div>
+    <div>
+      <blockquote class="fq">"From a small village in Junagadh, Gujarat, to a vision with no boundaries — Vibeory was born from a simple belief: no one should have to feel alone in a world full of people who feel exactly the same way."</blockquote>
+      <p style="font-size:.85rem;margin-bottom:12px;">As a second-year BBA student, Romik identified that India's micro-event economy is the most culturally vibrant and operationally fragmented sector in the country. The answer wasn't just better ticketing — it was a platform built around community first, with ticketing as the mechanism rather than the product.</p>
+      <p style="font-size:.85rem;">Vibeory is built on one conviction: <strong style="color:var(--white);">community shouldn't be left to chance.</strong> The platform exists to close the gap between people who want to go to the same things and never find each other.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLIDE 17 · CLOSING ── -->
+<div class="slide center" data-lbl="Thank You">
+  <span class="ey">Thank You</span>
+  <h1>Every vibe has a story.<br><span class="grd">Let's build where they begin.</span></h1>
+  <p class="lead" style="text-align:center;margin-top:14px;max-width:620px;">Vibeory is a working platform, a validated business model, and a cultural conviction — that India's youth deserve infrastructure as vibrant as the experiences they are chasing. We are ready to build it at scale.</p>
+  <p class="mono" style="margin-top:10px;font-size:.8rem;color:var(--brandh);">"Here we Unite" · आओ साथ मिलें</p>
+  <div class="cmap">
+    <div class="citem"><span>👤 Founder</span><strong>Romik Jariya</strong></div>
+    <div class="citem"><span>📍 Location</span><strong>Ahmedabad, Gujarat</strong></div>
+    <div class="citem"><span>🎓 Institution</span><strong>Nirma University · BBA</strong></div>
+    <div class="citem"><span>🌐 Platform</span><strong>vibeory.com</strong></div>
+    <div class="citem"><span>📧 Email</span><strong>romik@vibeory.com</strong></div>
+  </div>
+  <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 24px;">
+    <p class="mono" style="font-size:.68rem;color:var(--dim);text-align:center;">Confidential · Vibeory · Seed Stage · 2026</p>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- bottom nav dots -->
+<div id="botnav"></div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const nav    = document.getElementById('botnav');
+  const lbl    = document.getElementById('tb-lbl');
+  const cnt    = document.getElementById('tb-cnt');
+  const pbar   = document.getElementById('pbar');
+  const btnP   = document.getElementById('btn-p');
+  const btnN   = document.getElementById('btn-n');
+  const total  = slides.length;
+  let cur      = 0;
+
+  /* build dots */
+  slides.forEach((_,i)=>{
+    const d = document.createElement('button');
+    d.className = 'dot' + (i===0?' on':'');
+    d.setAttribute('aria-label','Slide '+(i+1));
+    d.addEventListener('click', ()=> go(i));
+    nav.appendChild(d);
+  });
+  const dots = Array.from(nav.querySelectorAll('.dot'));
+
+  function go(idx){
+    if(idx===cur || idx<0 || idx>=total) return;
+    slides[cur].classList.remove('active');
+    cur = idx;
+    slides[cur].classList.add('active');
+    updateUI();
+    runAnimations(cur);
+  }
+
+  function updateUI(){
+    dots.forEach((d,i)=> d.classList.toggle('on', i===cur));
+    cnt.textContent = (cur+1)+' / '+total;
+    pbar.style.width = ((cur+1)/total*100)+'%';
+    btnP.disabled = cur===0;
+    btnN.disabled = cur===total-1;
+    const l = slides[cur].dataset.lbl||'';
+    lbl.textContent = l + (l?' · Confidential':'Confidential');
+  }
+
+  btnP.addEventListener('click', ()=> go(cur-1));
+  btnN.addEventListener('click', ()=> go(cur+1));
+
+  /* keyboard */
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','ArrowDown',' '].includes(e.key)){ e.preventDefault(); go(cur+1); }
+    if(['ArrowLeft','ArrowUp'].includes(e.key)){        e.preventDefault(); go(cur-1); }
+    if(e.key==='Home') go(0);
+    if(e.key==='End')  go(total-1);
+  });
+
+  /* touch swipe */
+  let tx=0;
+  document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',   e=>{
+    const d = tx - e.changedTouches[0].clientX;
+    if(Math.abs(d)>50) go(cur + (d>0?1:-1));
+  });
+
+  /* per-slide animations */
+  function runAnimations(idx){
+    const s = slides[idx];
+    /* market bars */
+    s.querySelectorAll('.bar-fill').forEach(b=>{
+      b.style.width='0%';
+      setTimeout(()=>{ b.style.width=(b.dataset.w||'50')+'%'; },150);
+    });
+    /* fin chart bars */
+    s.querySelectorAll('.cb').forEach(b=>{
+      b.style.height='0%';
+      setTimeout(()=>{ b.style.height=(b.dataset.h||'50')+'%'; },150);
+    });
+  }
+
+  /* init */
+  updateUI();
+  runAnimations(0);
+})();
+</script>
+</body>
+</html>
